@@ -48,7 +48,7 @@ const WEDDING_CONFIG = {
     groom: {
       title: 'वर',
       prefix: 'चि.',
-      firstName: 'सचिन',
+      firstName: 'राहुल',
       lastName: 'जाधव',
       parents: 'सौ. उषा व श्री. बळीराम माधवराव जाधव यांचे सुपुत्र, कोंढुर',
       bio: 'संगीतप्रेमी, सुसंस्कृत आणि आरतीच्या आयुष्याचा कायमचा सोबती.',
@@ -73,7 +73,7 @@ const WEDDING_CONFIG = {
     mapsDirectionsUrl:
       'https://www.google.com/maps/search/?api=1&query=Koregaon+Park+Pune+Maharashtra',
     invitationMessage:
-      'सस्नेह नमस्कार, श्री कृपेकरून आमच्या येथील चि. सचिन आणि चि.सौ.कां. आरती यांचा शुभविवाह सोहळा आयोजित केला आहे. या मंगल प्रसंगी आपण सहकुटुंब सहपरिवार उपस्थित राहून वधू-वरास शुभ आशीर्वाद द्यावेत, हीच नम्र विनंती.',
+      'सस्नेह नमस्कार, श्री कृपेकरून आमच्या येथील चि. राहुल आणि चि.सौ.कां. आरती यांचा शुभविवाह सोहळा आयोजित केला आहे. या मंगल प्रसंगी आपण सहकुटुंब सहपरिवार उपस्थित राहून वधू-वरास शुभ आशीर्वाद द्यावेत, हीच नम्र विनंती.',
   },
   // येथे तुमच्या आवडीच्या ३ मराठी/शहनाई लग्नसंगीताच्या MP3 फाईल्स किंवा लिंक्स देऊ शकता.
   // निमंत्रण उघडताना या यादीतून कोणतेही १ गाणे आपोआप (Random) वाजेल.
@@ -159,7 +159,7 @@ const WEDDING_CONFIG = {
     },
   ],
   whatsappMessage:
-    '✨ *|| श्री गणेशाय नमः ||* ✨\n\n*सस्नेह निमंत्रण!*\n*चि. सचिन जाधव आणि चि.सौ.कां. आरती देशमुख यांच्या शुभविवाह सोहळ्यास आपली सहकुटुंब उपस्थिती प्रार्थनीय आहे.*\n\n📅 *तारीख: सोमवार, १५ फेब्रुवारी २०२७*\n⏰ *शुभमुहूर्त: दुपारी १२:३५ वाजता*\n📍 *स्थळ: रॉयल हेरिटेज पॅलेस लॉन्स, कोरेगाव पार्क, पुणे*\n\n*आमची डिजिटल मराठी लग्नपत्रिका पाहण्यासाठी येथे क्लिक करा:*',
+    '✨ *|| श्री गणेशाय नमः ||* ✨\n\n*सस्नेह निमंत्रण!*\n*चि. राहुल जाधव आणि चि.सौ.कां. आरती देशमुख यांच्या शुभविवाह सोहळ्यास आपली सहकुटुंब उपस्थिती प्रार्थनीय आहे.*\n\n📅 *तारीख: सोमवार, १५ फेब्रुवारी २०२७*\n⏰ *शुभमुहूर्त: दुपारी १२:३५ वाजता*\n📍 *स्थळ: रॉयल हेरिटेज पॅलेस लॉन्स, कोरेगाव पार्क, पुणे*\n\n*आमची डिजिटल मराठी लग्नपत्रिका पाहण्यासाठी येथे क्लिक करा:*',
   hosts: {
     subtext: 'जाधव व देशमुख परिवार तसेच समस्त आप्तेष्ट व मित्रमंडळी',
     families: [
@@ -176,7 +176,7 @@ const WEDDING_CONFIG = {
         phone: '', // कॉल/व्हॉट्सॲप बटणसाठी मोबाईल नंबर टाका, उदा. '+9198XXXXXXXX'
       },
     ],
-    kidsNote: '“आमच्या सचिन दादाच्या व आरती वहिनीच्या लग्नाला नक्की यायचं हं!” — समस्त बालगोपाळ',
+    kidsNote: '“आमच्या राहुल दादाच्या व आरती वहिनीच्या लग्नाला नक्की यायचं हं!” — समस्त बालगोपाळ',
     lunchNote: 'स्नेहभोजन: सोमवार, १५ फेब्रुवारी २०२७, दुपारी १:०० वा. पासून',
   },
 };
@@ -857,7 +857,6 @@ const HeroAndCoupleSection = ({ onWhatsAppShare, hasOpened, guestName }) => {
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FCE8EE] px-4 py-1 text-xs font-semibold text-[#5C0A1B] border border-[#D4AF37]/40">
               <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />
               || श्री गणेशाय नमः ||
-              <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />
             </span>
 
             {guestName && (
@@ -1751,65 +1750,6 @@ export default function App() {
       setSelectedMusicUrl(defaultSong);
     }
   };
-
-  // दुसऱ्या पानावरील सर्व अ‍ॅनिमेशन पूर्ण झाल्यावर हळुवार खाली स्क्रोल सुरू करा
-  useEffect(() => {
-    if (!hasOpened) return;
-
-    let rafId = null;
-    let startTimer = null;
-    let cancelled = false;
-    let currentY = window.scrollY;
-    let lastTime = null;
-    const scrollSpeedPxPerSec = 50;
-
-    const stopAutoScroll = () => {
-      cancelled = true;
-      if (startTimer) clearTimeout(startTimer);
-      if (rafId) cancelAnimationFrame(rafId);
-      window.removeEventListener('wheel', stopAutoScroll);
-      window.removeEventListener('touchstart', stopAutoScroll);
-      window.removeEventListener('pointerdown', stopAutoScroll);
-      window.removeEventListener('keydown', stopAutoScroll);
-    };
-
-    window.addEventListener('wheel', stopAutoScroll, { passive: true });
-    window.addEventListener('touchstart', stopAutoScroll, { passive: true });
-    window.addEventListener('pointerdown', stopAutoScroll, { passive: true });
-    window.addEventListener('keydown', stopAutoScroll);
-
-    const step = (timestamp) => {
-      if (cancelled) return;
-      if (lastTime === null) {
-        lastTime = timestamp;
-        currentY = window.scrollY;
-      }
-      const deltaSec = Math.min((timestamp - lastTime) / 1000, 0.1);
-      lastTime = timestamp;
-      currentY += scrollSpeedPxPerSec * deltaSec;
-
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      if (currentY >= maxScroll) {
-        window.scrollTo({ top: maxScroll, behavior: 'instant' });
-        stopAutoScroll();
-        return;
-      }
-
-      window.scrollTo({ top: currentY, behavior: 'instant' });
-      rafId = requestAnimationFrame(step);
-    };
-
-    // हिरो अ‍ॅनिमेशन पूर्ण होण्यासाठी ~६.५ सेकंद प्रतीक्षा
-    startTimer = setTimeout(() => {
-      if (!cancelled) {
-        rafId = requestAnimationFrame(step);
-      }
-    }, 6600);
-
-    return () => {
-      stopAutoScroll();
-    };
-  }, [hasOpened]);
 
   const handleOpenInvitation = () => {
     setIsOpening(true);
