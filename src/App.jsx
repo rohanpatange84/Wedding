@@ -1761,7 +1761,7 @@ export default function App() {
     let cancelled = false;
     let currentY = window.scrollY;
     let lastTime = null;
-    const scrollSpeedPxPerSec = 42;
+    const scrollSpeedPxPerSec = 50;
 
     const stopAutoScroll = () => {
       cancelled = true;
