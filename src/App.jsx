@@ -129,33 +129,33 @@ const WEDDING_CONFIG = {
   gallery: [
     {
       id: 1,
-      url: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=900&q=80',
-      caption: 'नव्या प्रवासाची सुंदर सुरुवात',
+      url: './gallery-1.jpg',
+      caption: 'सौभाग्याचे अलंकार — मंगळसूत्र व हिरवा चुडा',
     },
     {
       id: 2,
-      url: 'https://images.unsplash.com/photo-1610173827002-62c0f1f05d04?auto=format&fit=crop&w=900&q=80',
-      caption: 'सौंदर्य आणि परंपरा',
+      url: './gallery-2.jpg',
+      caption: 'हळदीचा मंगल रंग',
     },
     {
       id: 3,
-      url: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
-      caption: 'मंगलमय सजावट',
+      url: './gallery-3.jpg',
+      caption: 'मेहंदीची नक्षी',
     },
     {
       id: 4,
-      url: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80',
-      caption: 'सात जन्मांची साथ',
+      url: './gallery-4.jpg',
+      caption: 'वरमाला व मंगल कलश',
     },
     {
       id: 5,
-      url: 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=900&q=80',
-      caption: 'फुलांचा सुगंध आणि आनंद',
+      url: './gallery-5.jpg',
+      caption: 'सप्तपदी — सात जन्मांची साथ',
     },
     {
       id: 6,
-      url: 'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=900&q=80',
-      caption: 'प्रेमाचे अतूट बंधन',
+      url: './gallery-6.jpg',
+      caption: 'मंगलमय विवाह मंडप सजावट',
     },
   ],
   whatsappMessage:
@@ -1026,7 +1026,10 @@ const InvitationDetailsSection = () => {
         <FloralCornerSVG className="pointer-events-none absolute bottom-2 right-2 w-12 h-12 -scale-x-100 -scale-y-100" />
 
         <div className="relative z-10">
-          <AuspiciousKalashSVG className="w-11 h-11 mx-auto mb-2" />
+          <GaneshEmblem
+            src={WEDDING_CONFIG.ganeshImage}
+            className="w-20 h-20 sm:w-24 sm:h-24 mx-auto mb-2"
+          />
           <p className="font-marathi-serif text-sm font-semibold text-[#C5A059]">
             || श्री गणेशाय नमः ||
           </p>
