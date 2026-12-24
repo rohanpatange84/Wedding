@@ -48,7 +48,7 @@ const WEDDING_CONFIG = {
     groom: {
       title: 'वर',
       prefix: 'चि.',
-      firstName: 'राहुल',
+      firstName: 'सचिन',
       lastName: 'जाधव',
       parents: 'सौ. उषा व श्री. बळीराम माधवराव जाधव यांचे सुपुत्र, कोंढुर',
       bio: 'संगीतप्रेमी, सुसंस्कृत आणि आरतीच्या आयुष्याचा कायमचा सोबती.',
@@ -73,7 +73,7 @@ const WEDDING_CONFIG = {
     mapsDirectionsUrl:
       'https://www.google.com/maps/search/?api=1&query=Koregaon+Park+Pune+Maharashtra',
     invitationMessage:
-      'सस्नेह नमस्कार, श्री कृपेकरून आमच्या येथील चि. राहुल आणि चि.सौ.कां. आरती यांचा शुभविवाह सोहळा आयोजित केला आहे. या मंगल प्रसंगी आपण सहकुटुंब सहपरिवार उपस्थित राहून वधू-वरास शुभ आशीर्वाद द्यावेत, हीच नम्र विनंती.',
+      'सस्नेह नमस्कार, श्री कृपेकरून आमच्या येथील चि. सचिन आणि चि.सौ.कां. आरती यांचा शुभविवाह सोहळा आयोजित केला आहे. या मंगल प्रसंगी आपण सहकुटुंब सहपरिवार उपस्थित राहून वधू-वरास शुभ आशीर्वाद द्यावेत, हीच नम्र विनंती.',
   },
   // येथे तुमच्या आवडीच्या ३ मराठी/शहनाई लग्नसंगीताच्या MP3 फाईल्स किंवा लिंक्स देऊ शकता.
   // निमंत्रण उघडताना या यादीतून कोणतेही १ गाणे आपोआप (Random) वाजेल.
@@ -159,7 +159,7 @@ const WEDDING_CONFIG = {
     },
   ],
   whatsappMessage:
-    '✨ *|| श्री गणेशाय नमः ||* ✨\n\n*सस्नेह निमंत्रण!*\n*चि. राहुल जाधव आणि चि.सौ.कां. आरती देशमुख यांच्या शुभविवाह सोहळ्यास आपली सहकुटुंब उपस्थिती प्रार्थनीय आहे.*\n\n📅 *तारीख: सोमवार, १५ फेब्रुवारी २०२७*\n⏰ *शुभमुहूर्त: दुपारी १२:३५ वाजता*\n📍 *स्थळ: रॉयल हेरिटेज पॅलेस लॉन्स, कोरेगाव पार्क, पुणे*\n\n*आमची डिजिटल मराठी लग्नपत्रिका पाहण्यासाठी येथे क्लिक करा:*',
+    '✨ *|| श्री गणेशाय नमः ||* ✨\n\n*सस्नेह निमंत्रण!*\n*चि. सचिन जाधव आणि चि.सौ.कां. आरती देशमुख यांच्या शुभविवाह सोहळ्यास आपली सहकुटुंब उपस्थिती प्रार्थनीय आहे.*\n\n📅 *तारीख: सोमवार, १५ फेब्रुवारी २०२७*\n⏰ *शुभमुहूर्त: दुपारी १२:३५ वाजता*\n📍 *स्थळ: रॉयल हेरिटेज पॅलेस लॉन्स, कोरेगाव पार्क, पुणे*\n\n*आमची डिजिटल मराठी लग्नपत्रिका पाहण्यासाठी येथे क्लिक करा:*',
   hosts: {
     subtext: 'जाधव व देशमुख परिवार तसेच समस्त आप्तेष्ट व मित्रमंडळी',
     families: [
@@ -176,7 +176,7 @@ const WEDDING_CONFIG = {
         phone: '', // कॉल/व्हॉट्सॲप बटणसाठी मोबाईल नंबर टाका, उदा. '+9198XXXXXXXX'
       },
     ],
-    kidsNote: '“आमच्या राहुल दादाच्या व आरती वहिनीच्या लग्नाला नक्की यायचं हं!” — समस्त बालगोपाळ',
+    kidsNote: '“आमच्या सचिन दादाच्या व आरती वहिनीच्या लग्नाला नक्की यायचं हं!” — समस्त बालगोपाळ',
     lunchNote: 'स्नेहभोजन: सोमवार, १५ फेब्रुवारी २०२७, दुपारी १:०० वा. पासून',
   },
 };
@@ -857,6 +857,7 @@ const HeroAndCoupleSection = ({ onWhatsAppShare, hasOpened, guestName }) => {
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FCE8EE] px-4 py-1 text-xs font-semibold text-[#5C0A1B] border border-[#D4AF37]/40">
               <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />
               || श्री गणेशाय नमः ||
+              <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />
             </span>
 
             {guestName && (
@@ -931,9 +932,13 @@ const HeroAndCoupleSection = ({ onWhatsAppShare, hasOpened, guestName }) => {
         <a
           href="#couple"
           aria-label="वर-वधू परिचय पहा"
-          className="relative z-10 mt-8 inline-flex flex-col items-center text-xs font-medium text-[#5C0A1B]/85 hover:text-[#5C0A1B]"
+          className={`relative z-10 mt-8 inline-flex flex-col items-center text-xs sm:text-sm font-medium text-[#5C0A1B]/90 hover:text-[#5C0A1B] transition-all duration-[1200ms] ease-out delay-[5800ms] ${
+            hasOpened
+              ? 'opacity-100 translate-y-0'
+              : 'pointer-events-none opacity-0 translate-y-4'
+          }`}
         >
-          <span>खाली स्क्रोल करा</span>
+          <span className="animate-bounce">खाली स्क्रोल करा</span>
           <ChevronDown className="w-5 h-5 mt-1 animate-bounce text-[#D4AF37]" />
         </a>
       </header>
