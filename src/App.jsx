@@ -340,7 +340,7 @@ const GlobalStyles = () => (
     }
 
     .gold-shimmer-text {
-      background: linear-gradient(90deg, #B5872B 0%, #F4DB8D 45%, #D4AF37 65%, #F8E5A8 85%, #B5872B 100%);
+      background: linear-gradient(90deg, #5C0A1B 0%, #9E6B16 32%, #7A0E24 55%, #B07D1E 78%, #5C0A1B 100%);
       background-size: 200% auto;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
@@ -870,12 +870,15 @@ const HeroAndCoupleSection = ({ onWhatsAppShare, hasOpened, guestName }) => {
               शुभविवाह सोहळा
             </p>
 
-            <h1 className="mt-3 font-marathi-calligraphy text-4xl sm:text-6xl leading-tight flex flex-wrap items-center justify-center gap-x-3">
+            <h1 className="mt-3 font-marathi-calligraphy text-4xl sm:text-6xl leading-tight flex flex-wrap items-baseline justify-center gap-x-3">
               <span
-                className={`inline-block gold-shimmer-text transition-all duration-[1600ms] ease-out delay-[400ms] ${hasOpened ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
+                className={`inline-flex items-baseline gap-1.5 transition-all duration-[1600ms] ease-out delay-[400ms] ${hasOpened ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
                   }`}
               >
-                {groom.firstName}
+                <span className="font-marathi-serif text-base sm:text-xl font-semibold text-[#7A0E24]">
+                  {groom.prefix}
+                </span>
+                <span className="gold-shimmer-text">{groom.firstName}</span>
               </span>
               <span
                 className={`inline-block text-2xl sm:text-3xl gold-shimmer-text transition-all duration-[1200ms] ease-out delay-[1300ms] ${hasOpened ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
@@ -884,10 +887,13 @@ const HeroAndCoupleSection = ({ onWhatsAppShare, hasOpened, guestName }) => {
                 आणि
               </span>
               <span
-                className={`inline-block gold-shimmer-text transition-all duration-[1600ms] ease-out delay-[2000ms] ${hasOpened ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
+                className={`inline-flex items-baseline gap-1.5 transition-all duration-[1600ms] ease-out delay-[2000ms] ${hasOpened ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
                   }`}
               >
-                {bride.firstName}
+                <span className="font-marathi-serif text-base sm:text-xl font-semibold text-[#7A0E24]">
+                  {bride.prefix}
+                </span>
+                <span className="gold-shimmer-text">{bride.firstName}</span>
               </span>
             </h1>
 
@@ -1704,7 +1710,15 @@ const FooterSection = ({ onWhatsAppShare }) => (
       </button>
 
       <h3 className="mt-8 font-marathi-calligraphy text-4xl sm:text-5xl text-[#F4DB8D]">
-        {WEDDING_CONFIG.couple.groom.firstName} आणि {WEDDING_CONFIG.couple.bride.firstName}
+        <span className="mr-1.5 font-marathi-serif text-base sm:text-xl font-semibold text-[#FCE8EE]">
+          {WEDDING_CONFIG.couple.groom.prefix}
+        </span>
+        {WEDDING_CONFIG.couple.groom.firstName}{' '}
+        <span className="text-2xl sm:text-3xl font-marathi-cursive">आणि</span>{' '}
+        <span className="mr-1.5 font-marathi-serif text-base sm:text-xl font-semibold text-[#FCE8EE]">
+          {WEDDING_CONFIG.couple.bride.prefix}
+        </span>
+        {WEDDING_CONFIG.couple.bride.firstName}
       </h3>
 
       <p className="mt-2 font-marathi-serif text-lg text-[#FCE8EE]">
