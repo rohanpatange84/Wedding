@@ -870,21 +870,23 @@ const HeroAndCoupleSection = ({ onWhatsAppShare, hasOpened, guestName }) => {
               शुभविवाह सोहळा
             </p>
 
-            <h1 className="mt-3 font-marathi-calligraphy text-4xl sm:text-6xl leading-tight flex flex-wrap items-baseline justify-center gap-x-3">
-              <span
-                className={`inline-flex items-baseline gap-1.5 transition-all duration-[1600ms] ease-out delay-[400ms] ${hasOpened ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
-                  }`}
-              >
-                <span className="font-marathi-serif text-base sm:text-xl font-semibold text-[#7A0E24]">
-                  {groom.prefix}
+            <h1 className="mt-3 font-marathi-calligraphy text-4xl sm:text-6xl leading-tight flex flex-col sm:flex-row sm:flex-wrap items-center sm:items-baseline justify-center gap-y-1.5 sm:gap-x-3">
+              <span className="inline-flex items-baseline justify-center gap-x-2.5">
+                <span
+                  className={`inline-flex items-baseline gap-1.5 transition-all duration-[1600ms] ease-out delay-[400ms] ${hasOpened ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
+                    }`}
+                >
+                  <span className="font-marathi-serif text-base sm:text-xl font-semibold text-[#7A0E24]">
+                    {groom.prefix}
+                  </span>
+                  <span className="gold-shimmer-text">{groom.firstName}</span>
                 </span>
-                <span className="gold-shimmer-text">{groom.firstName}</span>
-              </span>
-              <span
-                className={`inline-block text-2xl sm:text-3xl gold-shimmer-text transition-all duration-[1200ms] ease-out delay-[1300ms] ${hasOpened ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
-                  }`}
-              >
-                आणि
+                <span
+                  className={`inline-block text-2xl sm:text-3xl gold-shimmer-text transition-all duration-[1200ms] ease-out delay-[1300ms] ${hasOpened ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
+                    }`}
+                >
+                  आणि
+                </span>
               </span>
               <span
                 className={`inline-flex items-baseline gap-1.5 transition-all duration-[1600ms] ease-out delay-[2000ms] ${hasOpened ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
