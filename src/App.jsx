@@ -75,9 +75,16 @@ const WEDDING_CONFIG = {
     invitationMessage:
       'सस्नेह नमस्कार, श्री कृपेकरून आमच्या येथील चि. राहुल आणि चि.सौ.कां. आरती यांचा शुभविवाह सोहळा आयोजित केला आहे. या मंगल प्रसंगी आपण सहकुटुंब सहपरिवार उपस्थित राहून वधू-वरास शुभ आशीर्वाद द्यावेत, हीच नम्र विनंती.',
   },
-  // येथे तुमच्या आवडीच्या मराठी/शहनाई लग्नसंगीताची MP3 लिंक देऊ शकता.
-  // लिंक नसल्यास किंवा लोड न झाल्यास मधुर Web Audio API भारतीय संगीत आपोआप सुरू होईल.
-  musicUrl: './music.mp3',
+  // येथे तुमच्या आवडीच्या ५ मराठी/शहनाई लग्नसंगीताच्या MP3 फाईल्स किंवा लिंक्स देऊ शकता.
+  // निमंत्रण उघडताना या यादीतून कोणतेही १ गाणे आपोआप (Random) वाजेल.
+  // ज्या फाईल्स अजून जोडल्या नाहीत त्या रिकाम्या ('') ठेवल्यास फक्त उपलब्ध गाण्यांमधून निवड होईल.
+  musicPlaylist: [
+    './music.mp3',
+    './music2.mp3',
+    './music3.mp3',
+    './music4.mp3',
+    './music5.mp3',
+  ],
   events: [
     {
       id: 'mehendi',
@@ -1685,6 +1692,12 @@ export default function App() {
   const [hasOpened, setHasOpened] = useState(false);
   const [isOpening, setIsOpening] = useState(false);
 
+  const [selectedMusicUrl, setSelectedMusicUrl] = useState(() => {
+    const songs = (WEDDING_CONFIG.musicPlaylist || []).filter(Boolean);
+    if (songs.length === 0) return '';
+    return songs[Math.floor(Math.random() * songs.length)];
+  });
+
   const invitedGuest = (() => {
     if (typeof window === 'undefined') return '';
     const params = new URLSearchParams(window.location.search);
@@ -1692,8 +1705,15 @@ export default function App() {
   })();
 
   const { audioRef, isPlaying, isMuted, play, togglePlay, toggleMute } = useWeddingAudio(
-    WEDDING_CONFIG.musicUrl
+    selectedMusicUrl
   );
+
+  const handleAudioError = () => {
+    const defaultSong = (WEDDING_CONFIG.musicPlaylist || []).find(Boolean) || '';
+    if (defaultSong && selectedMusicUrl !== defaultSong) {
+      setSelectedMusicUrl(defaultSong);
+    }
+  };
 
   const handleOpenInvitation = () => {
     setIsOpening(true);
@@ -1716,8 +1736,14 @@ export default function App() {
     <div className="min-h-screen bg-[#FDF8F2] text-[#3A151D] selection:bg-[#5C0A1B] selection:text-[#FDF8F2]">
       <GlobalStyles />
 
-      {WEDDING_CONFIG.musicUrl && (
-        <audio ref={audioRef} src={WEDDING_CONFIG.musicUrl} loop preload="auto" />
+      {selectedMusicUrl && (
+        <audio
+          ref={audioRef}
+          src={selectedMusicUrl}
+          loop
+          preload="auto"
+          onError={handleAudioError}
+        />
       )}
 
       {!hasOpened && (
