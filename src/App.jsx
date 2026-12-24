@@ -303,6 +303,34 @@ const GlobalStyles = () => (
       }
     }
 
+    @keyframes openButtonInvite {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 10px 28px rgba(92, 10, 27, 0.45), 0 0 0 0 rgba(212, 175, 55, 0.65);
+      }
+      50% {
+        transform: scale(1.06);
+        box-shadow: 0 14px 34px rgba(212, 175, 55, 0.55), 0 0 0 14px rgba(212, 175, 55, 0);
+      }
+    }
+
+    @keyframes openButtonSweep {
+      0% {
+        transform: translateX(-140%) skewX(-20deg);
+      }
+      45%, 100% {
+        transform: translateX(260%) skewX(-20deg);
+      }
+    }
+
+    .animate-open-invite {
+      animation: openButtonInvite 2.2s ease-in-out infinite;
+    }
+
+    .animate-open-sweep {
+      animation: openButtonSweep 2.6s ease-in-out infinite;
+    }
+
     .animate-slow-spin {
       animation: slowSpin 48s linear infinite;
     }
@@ -734,10 +762,14 @@ const OpeningCover = ({ isOpening, onOpen, guestName }) => {
           <button
             type="button"
             onClick={onOpen}
-            className="group relative mt-6 inline-flex items-center gap-2.5 rounded-full border-2 border-[#EBD083] bg-gradient-to-r from-[#5C0A1B] via-[#7A0E24] to-[#5C0A1B] px-8 py-3.5 text-base font-semibold text-[#FDF8F2] shadow-[0_10px_28px_rgba(92,10,27,0.45)] transition-all duration-300 hover:scale-105 hover:shadow-[0_14px_34px_rgba(212,175,55,0.45)] active:scale-95 cursor-pointer"
+            className="animate-open-invite group relative mt-6 inline-flex items-center gap-2.5 overflow-hidden rounded-full border-2 border-[#EBD083] bg-gradient-to-r from-[#5C0A1B] via-[#7A0E24] to-[#5C0A1B] px-8 py-3.5 text-base font-semibold text-[#FDF8F2] transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer"
           >
-            <Sparkles className="w-4 h-4 text-[#F4DB8D] transition-transform duration-300 group-hover:rotate-12" />
-            <span>निमंत्रण उघडा</span>
+            <span
+              aria-hidden="true"
+              className="animate-open-sweep pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-[#F4DB8D]/45 to-transparent"
+            />
+            <Sparkles className="relative z-10 w-4 h-4 text-[#F4DB8D] animate-pulse transition-transform duration-300 group-hover:rotate-12" />
+            <span className="relative z-10">निमंत्रण उघडा</span>
           </button>
 
           <p className="mt-3 text-[11px] text-[#8C646B]">
@@ -1613,10 +1645,14 @@ const BlessingsAndHostsSection = () => {
             <button
               type="button"
               onClick={handleAkshataShower}
-              className="relative inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#5C0A1B] via-[#7A0E24] to-[#5C0A1B] px-6 py-3 text-sm sm:text-base font-semibold text-[#FDF8F2] shadow-lg transition hover:scale-105 hover:shadow-[0_10px_28px_rgba(212,175,55,0.5)] active:scale-95 cursor-pointer"
+              className="animate-open-invite relative inline-flex items-center gap-2 overflow-hidden rounded-full border-2 border-[#EBD083] bg-gradient-to-r from-[#5C0A1B] via-[#7A0E24] to-[#5C0A1B] px-6 py-3 text-sm sm:text-base font-semibold text-[#FDF8F2] transition hover:scale-105 active:scale-95 cursor-pointer"
             >
-              <Flower2 className="w-4 h-4 text-[#F4DB8D]" />
-              वर-वधूस शुभ अक्षता अर्पण करा
+              <span
+                aria-hidden="true"
+                className="animate-open-sweep pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-[#F4DB8D]/45 to-transparent"
+              />
+              <Flower2 className="relative z-10 w-4 h-4 text-[#F4DB8D] animate-pulse" />
+              <span className="relative z-10">वर-वधूस शुभ अक्षता अर्पण करा</span>
             </button>
 
             <a
