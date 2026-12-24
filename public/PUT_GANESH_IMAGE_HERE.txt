@@ -1,0 +1,7 @@
+Save the Ganesh emblem image inside this folder with the exact filename:
+
+  ganesh.png
+
+(Path: marathi-wedding-invitation/public/ganesh.png)
+
+If you use a JPG/WebP or external URL instead, update `ganeshImage` at the top of `src/App.jsx` inside `WEDDING_CONFIG`.
