@@ -838,6 +838,34 @@ const FloatingMusicPlayer = ({ isPlaying, isMuted, onTogglePlay, onToggleMute })
  */
 const HeroAndCoupleSection = ({ onWhatsAppShare, hasOpened, guestName }) => {
   const { bride, groom, quote } = WEDDING_CONFIG.couple;
+  const groomRef = useRef(null);
+  const brideRef = useRef(null);
+  const [groomVisible, setGroomVisible] = useState(false);
+  const [brideVisible, setBrideVisible] = useState(false);
+
+  useEffect(() => {
+    const setupObserver = (el, setter) => {
+      if (!el) return null;
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) {
+            setter(true);
+            observer.unobserve(el);
+          }
+        },
+        { threshold: 0.2 }
+      );
+      observer.observe(el);
+      return observer;
+    };
+
+    const obs1 = setupObserver(groomRef.current, setGroomVisible);
+    const obs2 = setupObserver(brideRef.current, setBrideVisible);
+    return () => {
+      obs1?.disconnect();
+      obs2?.disconnect();
+    };
+  }, []);
 
   return (
     <div className="relative overflow-hidden">
@@ -940,11 +968,10 @@ const HeroAndCoupleSection = ({ onWhatsAppShare, hasOpened, guestName }) => {
         <a
           href="#couple"
           aria-label="वर-वधू परिचय पहा"
-          className={`relative z-10 mt-8 inline-flex flex-col items-center text-xs sm:text-sm font-medium text-[#5C0A1B]/90 hover:text-[#5C0A1B] transition-all duration-[1200ms] ease-out delay-[5800ms] ${
-            hasOpened
+          className={`relative z-10 mt-8 inline-flex flex-col items-center text-xs sm:text-sm font-medium text-[#5C0A1B]/90 hover:text-[#5C0A1B] transition-all duration-[1200ms] ease-out delay-[5800ms] ${hasOpened
               ? 'opacity-100 translate-y-0'
               : 'pointer-events-none opacity-0 translate-y-4'
-          }`}
+            }`}
         >
           <span className="animate-bounce">खाली स्क्रोल करा</span>
           <ChevronDown className="w-5 h-5 mt-1 animate-bounce text-[#D4AF37]" />
@@ -963,8 +990,14 @@ const HeroAndCoupleSection = ({ onWhatsAppShare, hasOpened, guestName }) => {
 
         <div className="mt-10 grid grid-cols-1 items-center gap-8 md:grid-cols-[1fr_auto_1fr]">
           {/* वर कार्ड */}
-          <div className="flex flex-col items-center">
-            <div className="relative p-2 rounded-full bg-gradient-to-tr from-[#5C0A1B] via-[#F4DB8D] to-[#D4AF37] shadow-xl">
+          <div ref={groomRef} className="flex flex-col items-center">
+            <div
+              className={`relative p-2 rounded-full bg-gradient-to-tr from-[#5C0A1B] via-[#F4DB8D] to-[#D4AF37] shadow-xl transition-all duration-[1400ms] ease-out delay-[200ms] ${
+                groomVisible
+                  ? 'opacity-100 scale-100 translate-y-0'
+                  : 'opacity-0 scale-90 translate-y-6'
+              }`}
+            >
               <div className="h-44 w-44 sm:h-52 sm:w-52 overflow-hidden rounded-full border-4 border-[#FDF8F2] bg-[#FCE8EE]">
                 <img
                   src={groom.photo}
@@ -974,18 +1007,24 @@ const HeroAndCoupleSection = ({ onWhatsAppShare, hasOpened, guestName }) => {
                 />
               </div>
             </div>
-            <span className="mt-4 rounded-full bg-[#FCE8EE] px-3 py-0.5 text-xs font-semibold text-[#7A0E24] border border-[#D4AF37]/40">
-              {groom.title}
-            </span>
-            <h3 className="mt-2 font-marathi-calligraphy text-3xl sm:text-4xl text-[#5C0A1B]">
-              {groom.prefix} {groom.firstName} {groom.lastName}
-            </h3>
-            <p className="mt-2 font-marathi-serif text-sm sm:text-base font-medium text-[#7A4A53]">
-              {groom.parents}
-            </p>
-            <p className="mt-2 max-w-xs text-xs sm:text-sm leading-relaxed text-[#5C3A40]">
-              {groom.bio}
-            </p>
+            <div
+              className={`flex flex-col items-center transition-all duration-[1400ms] ease-out delay-[900ms] ${
+                groomVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
+              }`}
+            >
+              <span className="mt-4 rounded-full bg-[#FCE8EE] px-3 py-0.5 text-xs font-semibold text-[#7A0E24] border border-[#D4AF37]/40">
+                {groom.title}
+              </span>
+              <h3 className="mt-2 font-marathi-calligraphy text-3xl sm:text-4xl text-[#5C0A1B]">
+                {groom.prefix} {groom.firstName} {groom.lastName}
+              </h3>
+              <p className="mt-2 font-marathi-serif text-sm sm:text-base font-medium text-[#7A4A53]">
+                {groom.parents}
+              </p>
+              <p className="mt-2 max-w-xs text-xs sm:text-sm leading-relaxed text-[#5C3A40]">
+                {groom.bio}
+              </p>
+            </div>
           </div>
 
           {/* हृदयाचे अ‍ॅनिमेशन */}
@@ -999,8 +1038,14 @@ const HeroAndCoupleSection = ({ onWhatsAppShare, hasOpened, guestName }) => {
           </div>
 
           {/* वधू कार्ड */}
-          <div className="flex flex-col items-center">
-            <div className="relative p-2 rounded-full bg-gradient-to-tr from-[#D4AF37] via-[#F4DB8D] to-[#5C0A1B] shadow-xl">
+          <div ref={brideRef} className="flex flex-col items-center">
+            <div
+              className={`relative p-2 rounded-full bg-gradient-to-tr from-[#D4AF37] via-[#F4DB8D] to-[#5C0A1B] shadow-xl transition-all duration-[1400ms] ease-out delay-[300ms] ${
+                brideVisible
+                  ? 'opacity-100 scale-100 translate-y-0'
+                  : 'opacity-0 scale-90 translate-y-6'
+              }`}
+            >
               <div className="h-44 w-44 sm:h-52 sm:w-52 overflow-hidden rounded-full border-4 border-[#FDF8F2] bg-[#FCE8EE]">
                 <img
                   src={bride.photo}
@@ -1010,18 +1055,24 @@ const HeroAndCoupleSection = ({ onWhatsAppShare, hasOpened, guestName }) => {
                 />
               </div>
             </div>
-            <span className="mt-4 rounded-full bg-[#FCE8EE] px-3 py-0.5 text-xs font-semibold text-[#7A0E24] border border-[#D4AF37]/40">
-              {bride.title}
-            </span>
-            <h3 className="mt-2 font-marathi-calligraphy text-3xl sm:text-4xl text-[#5C0A1B]">
-              {bride.prefix} {bride.firstName} {bride.lastName}
-            </h3>
-            <p className="mt-2 font-marathi-serif text-sm sm:text-base font-medium text-[#7A4A53]">
-              {bride.parents}
-            </p>
-            <p className="mt-2 max-w-xs text-xs sm:text-sm leading-relaxed text-[#5C3A40]">
-              {bride.bio}
-            </p>
+            <div
+              className={`flex flex-col items-center transition-all duration-[1400ms] ease-out delay-[1000ms] ${
+                brideVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
+              }`}
+            >
+              <span className="mt-4 rounded-full bg-[#FCE8EE] px-3 py-0.5 text-xs font-semibold text-[#7A0E24] border border-[#D4AF37]/40">
+                {bride.title}
+              </span>
+              <h3 className="mt-2 font-marathi-calligraphy text-3xl sm:text-4xl text-[#5C0A1B]">
+                {bride.prefix} {bride.firstName} {bride.lastName}
+              </h3>
+              <p className="mt-2 font-marathi-serif text-sm sm:text-base font-medium text-[#7A4A53]">
+                {bride.parents}
+              </p>
+              <p className="mt-2 max-w-xs text-xs sm:text-sm leading-relaxed text-[#5C3A40]">
+                {bride.bio}
+              </p>
+            </div>
           </div>
         </div>
 
@@ -1712,14 +1763,8 @@ const FooterSection = ({ onWhatsAppShare }) => (
       </button>
 
       <h3 className="mt-8 font-marathi-calligraphy text-4xl sm:text-5xl text-[#F4DB8D]">
-        <span className="mr-1.5 font-marathi-serif text-base sm:text-xl font-semibold text-[#FCE8EE]">
-          {WEDDING_CONFIG.couple.groom.prefix}
-        </span>
         {WEDDING_CONFIG.couple.groom.firstName}{' '}
         <span className="text-2xl sm:text-3xl font-marathi-cursive">आणि</span>{' '}
-        <span className="mr-1.5 font-marathi-serif text-base sm:text-xl font-semibold text-[#FCE8EE]">
-          {WEDDING_CONFIG.couple.bride.prefix}
-        </span>
         {WEDDING_CONFIG.couple.bride.firstName}
       </h3>
 
