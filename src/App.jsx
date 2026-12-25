@@ -969,8 +969,8 @@ const HeroAndCoupleSection = ({ onWhatsAppShare, hasOpened, guestName }) => {
           href="#couple"
           aria-label="वर-वधू परिचय पहा"
           className={`relative z-10 mt-8 inline-flex flex-col items-center text-xs sm:text-sm font-medium text-[#5C0A1B]/90 hover:text-[#5C0A1B] transition-all duration-[1200ms] ease-out delay-[5800ms] ${hasOpened
-              ? 'opacity-100 translate-y-0'
-              : 'pointer-events-none opacity-0 translate-y-4'
+            ? 'opacity-100 translate-y-0'
+            : 'pointer-events-none opacity-0 translate-y-4'
             }`}
         >
           <span className="animate-bounce">खाली स्क्रोल करा</span>
@@ -992,11 +992,10 @@ const HeroAndCoupleSection = ({ onWhatsAppShare, hasOpened, guestName }) => {
           {/* वर कार्ड */}
           <div ref={groomRef} className="flex flex-col items-center">
             <div
-              className={`relative p-2 rounded-full bg-gradient-to-tr from-[#5C0A1B] via-[#F4DB8D] to-[#D4AF37] shadow-xl transition-all duration-[1400ms] ease-out delay-[200ms] ${
-                groomVisible
-                  ? 'opacity-100 scale-100 translate-y-0'
-                  : 'opacity-0 scale-90 translate-y-6'
-              }`}
+              className={`relative p-2 rounded-full bg-gradient-to-tr from-[#5C0A1B] via-[#F4DB8D] to-[#D4AF37] shadow-xl transition-all duration-[1400ms] ease-out delay-[200ms] ${groomVisible
+                ? 'opacity-100 scale-100 translate-y-0'
+                : 'opacity-0 scale-90 translate-y-6'
+                }`}
             >
               <div className="h-44 w-44 sm:h-52 sm:w-52 overflow-hidden rounded-full border-4 border-[#FDF8F2] bg-[#FCE8EE]">
                 <img
@@ -1008,9 +1007,8 @@ const HeroAndCoupleSection = ({ onWhatsAppShare, hasOpened, guestName }) => {
               </div>
             </div>
             <div
-              className={`flex flex-col items-center transition-all duration-[1400ms] ease-out delay-[900ms] ${
-                groomVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
-              }`}
+              className={`flex flex-col items-center transition-all duration-[1400ms] ease-out delay-[900ms] ${groomVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
+                }`}
             >
               <span className="mt-4 rounded-full bg-[#FCE8EE] px-3 py-0.5 text-xs font-semibold text-[#7A0E24] border border-[#D4AF37]/40">
                 {groom.title}
@@ -1040,11 +1038,10 @@ const HeroAndCoupleSection = ({ onWhatsAppShare, hasOpened, guestName }) => {
           {/* वधू कार्ड */}
           <div ref={brideRef} className="flex flex-col items-center">
             <div
-              className={`relative p-2 rounded-full bg-gradient-to-tr from-[#D4AF37] via-[#F4DB8D] to-[#5C0A1B] shadow-xl transition-all duration-[1400ms] ease-out delay-[300ms] ${
-                brideVisible
-                  ? 'opacity-100 scale-100 translate-y-0'
-                  : 'opacity-0 scale-90 translate-y-6'
-              }`}
+              className={`relative p-2 rounded-full bg-gradient-to-tr from-[#D4AF37] via-[#F4DB8D] to-[#5C0A1B] shadow-xl transition-all duration-[1400ms] ease-out delay-[300ms] ${brideVisible
+                ? 'opacity-100 scale-100 translate-y-0'
+                : 'opacity-0 scale-90 translate-y-6'
+                }`}
             >
               <div className="h-44 w-44 sm:h-52 sm:w-52 overflow-hidden rounded-full border-4 border-[#FDF8F2] bg-[#FCE8EE]">
                 <img
@@ -1056,9 +1053,8 @@ const HeroAndCoupleSection = ({ onWhatsAppShare, hasOpened, guestName }) => {
               </div>
             </div>
             <div
-              className={`flex flex-col items-center transition-all duration-[1400ms] ease-out delay-[1000ms] ${
-                brideVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
-              }`}
+              className={`flex flex-col items-center transition-all duration-[1400ms] ease-out delay-[1000ms] ${brideVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
+                }`}
             >
               <span className="mt-4 rounded-full bg-[#FCE8EE] px-3 py-0.5 text-xs font-semibold text-[#7A0E24] border border-[#D4AF37]/40">
                 {bride.title}
