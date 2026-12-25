@@ -1362,6 +1362,17 @@ const EventsTimelineSection = () => (
 
 /**
  * ============================================================================
+ * गुगल अ‍ॅनालिटिक्स इव्हेंट ट्रॅकिंग (GOOGLE ANALYTICS EVENT HELPER)
+ * ============================================================================
+ */
+const trackEvent = (eventName, params = {}) => {
+  if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
+    window.gtag('event', eventName, params);
+  }
+};
+
+/**
+ * ============================================================================
  * ७. विवाह स्थळ आणि मार्ग (LOCATION & NAVIGATION)
  * ============================================================================
  */
@@ -1399,6 +1410,7 @@ const LocationSection = () => (
         href={WEDDING_CONFIG.wedding.mapsDirectionsUrl}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={() => trackEvent('open_google_maps')}
         className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#5C0A1B] to-[#7A0E24] px-7 py-3 text-sm font-semibold text-[#FDF8F2] shadow-md transition hover:scale-105 hover:shadow-lg"
       >
         <Navigation className="w-4 h-4 text-[#F4DB8D]" />
@@ -1586,9 +1598,11 @@ const BlessingsAndHostsSection = () => {
   }, [showerKey, showShower]);
 
   const handleAkshataShower = () => {
-    setAkshataCount((prev) => prev + 1);
+    const nextCount = akshataCount + 1;
+    setAkshataCount(nextCount);
     setShowerKey((prev) => prev + 1);
     setShowShower(true);
+    trackEvent('shower_akshata', { count: nextCount });
   };
 
   return (
@@ -1719,6 +1733,7 @@ const BlessingsAndHostsSection = () => {
               href={calendarUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackEvent('save_to_calendar')}
               className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37] bg-white px-5 py-3 text-sm font-semibold text-[#5C0A1B] shadow-sm transition hover:bg-[#FCE8EE]/60"
             >
               <CalendarPlus className="w-4 h-4 text-[#C5A059]" />
@@ -1816,12 +1831,14 @@ export default function App() {
   const handleOpenInvitation = () => {
     setIsOpening(true);
     play();
+    trackEvent('open_invitation', { guest_name: invitedGuest || 'direct' });
     setTimeout(() => {
       setHasOpened(true);
     }, 1900);
   };
 
   const handleWhatsAppShare = () => {
+    trackEvent('share_whatsapp');
     const shareUrl =
       typeof window !== 'undefined'
         ? `${window.location.origin}${window.location.pathname}`
