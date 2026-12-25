@@ -25,6 +25,8 @@ import {
   Wine,
   BarChart3,
   RefreshCw,
+  RotateCcw,
+  Lock,
 } from 'lucide-react';
 
 /**
@@ -1368,18 +1370,44 @@ const EventsTimelineSection = () => (
  * ============================================================================
  */
 const COUNTER_NAMESPACE = 'rohanpatange84-wedding-sachin-aarti';
+const STATS_RESET_PASSWORD = '2110';
+let cachedEpochPromise = null;
 
-const hitGlobalCounter = (key) => {
+const getCurrentEpoch = (forceRefresh = false) => {
+  if (typeof window === 'undefined') return Promise.resolve(0);
+  if (!cachedEpochPromise || forceRefresh) {
+    cachedEpochPromise = fetch(`https://abacus.jasoncameron.dev/get/${COUNTER_NAMESPACE}/epoch`)
+      .then(async (res) => {
+        if (!res.ok) return 0;
+        const data = await res.json();
+        return typeof data?.value === 'number' && data.value >= 0 ? data.value : 0;
+      })
+      .catch(() => 0);
+  }
+  return cachedEpochPromise;
+};
+
+const getCounterKey = (key, epoch) => (epoch > 0 ? `${key}-r${epoch}` : key);
+
+const hitGlobalCounter = async (key) => {
   if (typeof window === 'undefined') return;
-  fetch(`https://abacus.jasoncameron.dev/hit/${COUNTER_NAMESPACE}/${key}`).catch(() => {});
+  try {
+    const epoch = await getCurrentEpoch();
+    await fetch(`https://abacus.jasoncameron.dev/hit/${COUNTER_NAMESPACE}/${getCounterKey(key, epoch)}`);
+  } catch {
+    // शांतपणे पुढे जा
+  }
 };
 
 const fetchGlobalStats = async () => {
   const keys = ['visits', 'opens', 'scrolled_end', 'akshata', 'shares', 'maps'];
+  const epoch = await getCurrentEpoch(true);
   const entries = await Promise.all(
     keys.map(async (key) => {
       try {
-        const res = await fetch(`https://abacus.jasoncameron.dev/get/${COUNTER_NAMESPACE}/${key}`);
+        const res = await fetch(
+          `https://abacus.jasoncameron.dev/get/${COUNTER_NAMESPACE}/${getCounterKey(key, epoch)}`
+        );
         if (!res.ok) return [key, 0];
         const data = await res.json();
         return [key, typeof data?.value === 'number' && data.value >= 0 ? data.value : 0];
@@ -1389,6 +1417,21 @@ const fetchGlobalStats = async () => {
     })
   );
   return Object.fromEntries(entries);
+};
+
+const resetGlobalStats = async () => {
+  const res = await fetch(`https://abacus.jasoncameron.dev/hit/${COUNTER_NAMESPACE}/epoch`);
+  if (!res.ok) throw new Error('Reset failed');
+  const data = await res.json();
+  const nextEpoch = typeof data?.value === 'number' && data.value > 0 ? data.value : 1;
+  cachedEpochPromise = Promise.resolve(nextEpoch);
+  try {
+    sessionStorage.removeItem('wedding_visit_counted');
+    sessionStorage.removeItem('wedding_scroll_end_counted');
+  } catch {
+    // ignore storage errors
+  }
+  return { visits: 0, opens: 0, scrolled_end: 0, akshata: 0, shares: 0, maps: 0 };
 };
 
 /**
@@ -1780,6 +1823,11 @@ const FooterSection = ({ onWhatsAppShare, hasOpened }) => {
   const [statsOpen, setStatsOpen] = useState(false);
   const [stats, setStats] = useState(null);
   const [loadingStats, setLoadingStats] = useState(false);
+  const [showResetPrompt, setShowResetPrompt] = useState(false);
+  const [resetPassword, setResetPassword] = useState('');
+  const [resetError, setResetError] = useState('');
+  const [resetSuccess, setResetSuccess] = useState(false);
+  const [resetting, setResetting] = useState(false);
   const footerRef = useRef(null);
 
   useEffect(() => {
@@ -1817,7 +1865,32 @@ const FooterSection = ({ onWhatsAppShare, hasOpened }) => {
 
   const handleOpenStats = () => {
     setStatsOpen(true);
+    setShowResetPrompt(false);
+    setResetPassword('');
+    setResetError('');
+    setResetSuccess(false);
     loadStats();
+  };
+
+  const handleConfirmReset = async (e) => {
+    e.preventDefault();
+    if (resetPassword.trim() !== STATS_RESET_PASSWORD) {
+      setResetError('चुकीचा पासवर्ड! कृपया योग्य पासवर्ड टाका.');
+      return;
+    }
+    setResetting(true);
+    setResetError('');
+    try {
+      const freshZeroStats = await resetGlobalStats();
+      setStats(freshZeroStats);
+      setShowResetPrompt(false);
+      setResetPassword('');
+      setResetSuccess(true);
+    } catch {
+      setResetError('रीसेट करताना अडचण आली. पुन्हा प्रयत्न करा.');
+    } finally {
+      setResetting(false);
+    }
   };
 
   const statItems = [
@@ -1923,15 +1996,91 @@ const FooterSection = ({ onWhatsAppShare, hasOpened }) => {
               ))}
             </div>
 
-            <button
-              type="button"
-              onClick={loadStats}
-              disabled={loadingStats}
-              className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#5C0A1B] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#FDF8F2] transition hover:bg-[#7A0E24] disabled:opacity-60 cursor-pointer"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 text-[#F4DB8D] ${loadingStats ? 'animate-spin' : ''}`} />
-              {loadingStats ? 'लोड होत आहे...' : 'पुन्हा तपासा (Refresh)'}
-            </button>
+            <div className="mt-4 flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setResetSuccess(false);
+                  loadStats();
+                }}
+                disabled={loadingStats || resetting}
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#5C0A1B] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#FDF8F2] transition hover:bg-[#7A0E24] disabled:opacity-60 cursor-pointer"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 text-[#F4DB8D] ${loadingStats ? 'animate-spin' : ''}`} />
+                {loadingStats ? 'लोड होत आहे...' : 'Refresh'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setShowResetPrompt((prev) => !prev);
+                  setResetError('');
+                  setResetSuccess(false);
+                }}
+                disabled={resetting}
+                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D4AF37] bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#5C0A1B] transition hover:bg-[#FCE8EE] disabled:opacity-60 cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5 text-[#7A0E24]" />
+                Reset
+              </button>
+            </div>
+
+            {resetSuccess && (
+              <p className="mt-3 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">
+                ✓ सर्व आकडेवारी शून्यावरून (0) पुन्हा सुरू झाली आहे!
+              </p>
+            )}
+
+            {showResetPrompt && (
+              <form
+                onSubmit={handleConfirmReset}
+                className="mt-3 rounded-xl border border-[#D4AF37]/60 bg-white p-3 text-left shadow-sm"
+              >
+                <label
+                  htmlFor="stats-reset-password"
+                  className="flex items-center gap-1.5 text-xs font-semibold text-[#5C0A1B]"
+                >
+                  <Lock className="w-3.5 h-3.5 text-[#C5A059]" />
+                  रीसेट करण्यासाठी पासवर्ड टाका
+                </label>
+                <input
+                  id="stats-reset-password"
+                  type="password"
+                  inputMode="numeric"
+                  value={resetPassword}
+                  onChange={(e) => {
+                    setResetPassword(e.target.value);
+                    if (resetError) setResetError('');
+                  }}
+                  placeholder="पासवर्ड टाका..."
+                  className="mt-2 w-full rounded-lg border border-[#D4AF37]/65 bg-[#FDF8F2] px-3 py-2 text-sm text-[#3A151D] focus:border-[#5C0A1B] focus:outline-none"
+                  autoFocus
+                />
+                {resetError && (
+                  <p className="mt-1.5 text-[11px] font-semibold text-rose-700">{resetError}</p>
+                )}
+                <div className="mt-2.5 flex items-center gap-2">
+                  <button
+                    type="submit"
+                    disabled={resetting}
+                    className="flex-1 rounded-full bg-[#5C0A1B] py-1.5 text-xs font-semibold text-[#FDF8F2] hover:bg-[#7A0E24] disabled:opacity-60 cursor-pointer"
+                  >
+                    {resetting ? 'रीसेट होत आहे...' : 'खात्री करा (Reset)'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowResetPrompt(false);
+                      setResetPassword('');
+                      setResetError('');
+                    }}
+                    className="rounded-full border border-[#D4AF37]/60 px-3 py-1.5 text-xs font-semibold text-[#5C0A1B] hover:bg-[#FCE8EE] cursor-pointer"
+                  >
+                    रद्द करा
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       )}
