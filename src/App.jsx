@@ -23,6 +23,8 @@ import {
   MessageCircle,
   ChevronDown,
   Wine,
+  BarChart3,
+  RefreshCw,
 } from 'lucide-react';
 
 /**
@@ -1362,13 +1364,31 @@ const EventsTimelineSection = () => (
 
 /**
  * ============================================================================
- * गुगल अ‍ॅनालिटिक्स इव्हेंट ट्रॅकिंग (GOOGLE ANALYTICS EVENT HELPER)
+ * लाईव्ह भेटी व आकडेवारी काउंटर (LIVE VISITOR COUNTER)
  * ============================================================================
  */
-const trackEvent = (eventName, params = {}) => {
-  if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
-    window.gtag('event', eventName, params);
-  }
+const COUNTER_NAMESPACE = 'rohanpatange84-wedding-sachin-aarti';
+
+const hitGlobalCounter = (key) => {
+  if (typeof window === 'undefined') return;
+  fetch(`https://abacus.jasoncameron.dev/hit/${COUNTER_NAMESPACE}/${key}`).catch(() => {});
+};
+
+const fetchGlobalStats = async () => {
+  const keys = ['visits', 'opens', 'scrolled_end', 'akshata', 'shares', 'maps'];
+  const entries = await Promise.all(
+    keys.map(async (key) => {
+      try {
+        const res = await fetch(`https://abacus.jasoncameron.dev/get/${COUNTER_NAMESPACE}/${key}`);
+        if (!res.ok) return [key, 0];
+        const data = await res.json();
+        return [key, typeof data?.value === 'number' && data.value >= 0 ? data.value : 0];
+      } catch {
+        return [key, 0];
+      }
+    })
+  );
+  return Object.fromEntries(entries);
 };
 
 /**
@@ -1410,7 +1430,7 @@ const LocationSection = () => (
         href={WEDDING_CONFIG.wedding.mapsDirectionsUrl}
         target="_blank"
         rel="noopener noreferrer"
-        onClick={() => trackEvent('open_google_maps')}
+        onClick={() => hitGlobalCounter('maps')}
         className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#5C0A1B] to-[#7A0E24] px-7 py-3 text-sm font-semibold text-[#FDF8F2] shadow-md transition hover:scale-105 hover:shadow-lg"
       >
         <Navigation className="w-4 h-4 text-[#F4DB8D]" />
@@ -1602,7 +1622,7 @@ const BlessingsAndHostsSection = () => {
     setAkshataCount(nextCount);
     setShowerKey((prev) => prev + 1);
     setShowShower(true);
-    trackEvent('shower_akshata', { count: nextCount });
+    hitGlobalCounter('akshata');
   };
 
   return (
@@ -1733,7 +1753,6 @@ const BlessingsAndHostsSection = () => {
               href={calendarUrl}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={() => trackEvent('save_to_calendar')}
               className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37] bg-white px-5 py-3 text-sm font-semibold text-[#5C0A1B] shadow-sm transition hover:bg-[#FCE8EE]/60"
             >
               <CalendarPlus className="w-4 h-4 text-[#C5A059]" />
@@ -1757,44 +1776,168 @@ const BlessingsAndHostsSection = () => {
  * १०. व्हॉट्सॲप शेअर आणि फूटर (WHATSAPP SHARE & FOOTER)
  * ============================================================================
  */
-const FooterSection = ({ onWhatsAppShare }) => (
-  <footer className="relative mt-10 bg-gradient-to-b from-[#5C0A1B] to-[#3E0511] px-4 pt-14 pb-24 text-center text-[#FDF8F2] overflow-hidden">
-    <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-      <MandalaSVG className="w-[340px] h-[340px] text-[#D4AF37]" opacity={0.08} />
-    </div>
+const FooterSection = ({ onWhatsAppShare, hasOpened }) => {
+  const [statsOpen, setStatsOpen] = useState(false);
+  const [stats, setStats] = useState(null);
+  const [loadingStats, setLoadingStats] = useState(false);
+  const footerRef = useRef(null);
 
-    <div className="relative z-10 mx-auto max-w-xl">
-      <button
-        type="button"
-        onClick={onWhatsAppShare}
-        className="inline-flex items-center gap-2.5 rounded-full border border-[#D4AF37]/80 bg-[#FDF8F2]/10 px-6 py-3 text-sm font-semibold text-[#FDF8F2] backdrop-blur-sm transition hover:bg-[#D4AF37]/25 cursor-pointer"
-      >
-        <MessageCircle className="w-4 h-4 text-[#F4DB8D]" />
-        व्हॉट्सॲपवर निमंत्रण शेअर करा
-      </button>
+  useEffect(() => {
+    if (!hasOpened) return;
+    const el = footerRef.current;
+    if (!el) return;
 
-      <h3 className="mt-8 font-marathi-calligraphy text-4xl sm:text-5xl text-[#F4DB8D]">
-        {WEDDING_CONFIG.couple.groom.firstName}{' '}
-        <span className="text-2xl sm:text-3xl font-marathi-cursive">आणि</span>{' '}
-        {WEDDING_CONFIG.couple.bride.firstName}
-      </h3>
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          observer.unobserve(el);
+          try {
+            if (!sessionStorage.getItem('wedding_scroll_end_counted')) {
+              sessionStorage.setItem('wedding_scroll_end_counted', '1');
+              hitGlobalCounter('scrolled_end');
+            }
+          } catch {
+            hitGlobalCounter('scrolled_end');
+          }
+        }
+      },
+      { threshold: 0.25 }
+    );
 
-      <p className="mt-2 font-marathi-serif text-lg text-[#FCE8EE]">
-        {WEDDING_CONFIG.wedding.shortDate}
-      </p>
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasOpened]);
 
-      <GoldFiligreeDivider className="my-5 opacity-80" />
+  const loadStats = async () => {
+    setLoadingStats(true);
+    const data = await fetchGlobalStats();
+    setStats(data);
+    setLoadingStats(false);
+  };
 
-      <p className="font-marathi-serif text-sm sm:text-base leading-relaxed text-[#FCE8EE]/90">
-        आपल्या स्नेहपूर्ण उपस्थितीची आम्ही आतुरतेने वाट पाहत आहोत. धन्यवाद!
-      </p>
+  const handleOpenStats = () => {
+    setStatsOpen(true);
+    loadStats();
+  };
 
-      <p className="mt-6 inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#D4AF37]">
-        प्रेमाने बनवलेले <Heart className="w-3.5 h-3.5 fill-[#F4DB8D] text-[#F4DB8D]" />
-      </p>
-    </div>
-  </footer>
-);
+  const statItems = [
+    { key: 'visits', label: 'एकूण भेटी (Visitors)' },
+    { key: 'opens', label: 'निमंत्रण उघडले (Opened)' },
+    { key: 'scrolled_end', label: 'शेवटपर्यंत पाहिले (Scrolled End)' },
+    { key: 'akshata', label: 'शुभ अक्षता अर्पण' },
+    { key: 'shares', label: 'व्हॉट्सॲप शेअर' },
+    { key: 'maps', label: 'गुगल मॅप पाहिले' },
+  ];
+
+  return (
+    <footer
+      ref={footerRef}
+      className="relative mt-10 bg-gradient-to-b from-[#5C0A1B] to-[#3E0511] px-4 pt-14 pb-24 text-center text-[#FDF8F2] overflow-hidden"
+    >
+      <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+        <MandalaSVG className="w-[340px] h-[340px] text-[#D4AF37]" opacity={0.08} />
+      </div>
+
+      <div className="relative z-10 mx-auto max-w-xl">
+        <button
+          type="button"
+          onClick={onWhatsAppShare}
+          className="inline-flex items-center gap-2.5 rounded-full border border-[#D4AF37]/80 bg-[#FDF8F2]/10 px-6 py-3 text-sm font-semibold text-[#FDF8F2] backdrop-blur-sm transition hover:bg-[#D4AF37]/25 cursor-pointer"
+        >
+          <MessageCircle className="w-4 h-4 text-[#F4DB8D]" />
+          व्हॉट्सॲपवर निमंत्रण शेअर करा
+        </button>
+
+        <h3 className="mt-8 font-marathi-calligraphy text-4xl sm:text-5xl text-[#F4DB8D]">
+          {WEDDING_CONFIG.couple.groom.firstName}{' '}
+          <span className="text-2xl sm:text-3xl font-marathi-cursive">आणि</span>{' '}
+          {WEDDING_CONFIG.couple.bride.firstName}
+        </h3>
+
+        <p className="mt-2 font-marathi-serif text-lg text-[#FCE8EE]">
+          {WEDDING_CONFIG.wedding.shortDate}
+        </p>
+
+        <GoldFiligreeDivider className="my-5 opacity-80" />
+
+        <p className="font-marathi-serif text-sm sm:text-base leading-relaxed text-[#FCE8EE]/90">
+          आपल्या स्नेहपूर्ण उपस्थितीची आम्ही आतुरतेने वाट पाहत आहोत. धन्यवाद!
+        </p>
+
+        <div className="mt-6 flex flex-col items-center gap-3">
+          <p className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#D4AF37]">
+            प्रेमाने बनवलेले <Heart className="w-3.5 h-3.5 fill-[#F4DB8D] text-[#F4DB8D]" />
+          </p>
+
+          <button
+            type="button"
+            onClick={handleOpenStats}
+            aria-label="भेटींची आकडेवारी पहा"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/30 bg-[#FDF8F2]/5 px-3 py-1 text-[11px] text-[#FCE8EE]/70 transition hover:border-[#D4AF37]/70 hover:text-[#F4DB8D] cursor-pointer"
+          >
+            <BarChart3 className="w-3.5 h-3.5 text-[#D4AF37]" />
+            आकडेवारी पहा
+          </button>
+        </div>
+      </div>
+
+      {statsOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          onClick={() => setStatsOpen(false)}
+        >
+          <div
+            className="relative w-full max-w-sm rounded-2xl border-2 border-[#D4AF37] bg-[#FDF8F2] p-6 text-[#3A151D] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setStatsOpen(false)}
+              aria-label="बंद करा"
+              className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-[#FCE8EE] text-[#5C0A1B] hover:bg-[#D4AF37]/30 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <p className="font-marathi-serif text-xs font-semibold text-[#C5A059]">
+              लाईव्ह वेबसाईट स्टेटस
+            </p>
+            <h4 className="mt-1 font-marathi-calligraphy text-2xl text-[#5C0A1B]">
+              निमंत्रण आकडेवारी
+            </h4>
+            <GoldFiligreeDivider className="my-3" />
+
+            <div className="mt-3 space-y-2.5 text-left">
+              {statItems.map((item) => (
+                <div
+                  key={item.key}
+                  className="flex items-center justify-between rounded-xl border border-[#D4AF37]/40 bg-white px-4 py-2.5 shadow-sm"
+                >
+                  <span className="text-xs sm:text-sm font-medium text-[#5C3A40]">
+                    {item.label}
+                  </span>
+                  <span className="font-marathi-serif text-base font-bold text-[#5C0A1B]">
+                    {loadingStats && !stats ? '...' : (stats?.[item.key] ?? 0)}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={loadStats}
+              disabled={loadingStats}
+              className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#5C0A1B] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#FDF8F2] transition hover:bg-[#7A0E24] disabled:opacity-60 cursor-pointer"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 text-[#F4DB8D] ${loadingStats ? 'animate-spin' : ''}`} />
+              {loadingStats ? 'लोड होत आहे...' : 'पुन्हा तपासा (Refresh)'}
+            </button>
+          </div>
+        </div>
+      )}
+    </footer>
+  );
+};
 
 /**
  * ============================================================================
@@ -1821,6 +1964,17 @@ export default function App() {
     selectedMusicUrl
   );
 
+  useEffect(() => {
+    try {
+      if (!sessionStorage.getItem('wedding_visit_counted')) {
+        sessionStorage.setItem('wedding_visit_counted', '1');
+        hitGlobalCounter('visits');
+      }
+    } catch {
+      hitGlobalCounter('visits');
+    }
+  }, []);
+
   const handleAudioError = () => {
     const defaultSong = (WEDDING_CONFIG.musicPlaylist || []).find(Boolean) || '';
     if (defaultSong && selectedMusicUrl !== defaultSong) {
@@ -1831,14 +1985,14 @@ export default function App() {
   const handleOpenInvitation = () => {
     setIsOpening(true);
     play();
-    trackEvent('open_invitation', { guest_name: invitedGuest || 'direct' });
+    hitGlobalCounter('opens');
     setTimeout(() => {
       setHasOpened(true);
     }, 1900);
   };
 
   const handleWhatsAppShare = () => {
-    trackEvent('share_whatsapp');
+    hitGlobalCounter('shares');
     const shareUrl =
       typeof window !== 'undefined'
         ? `${window.location.origin}${window.location.pathname}`
@@ -1885,7 +2039,7 @@ export default function App() {
         <LocationSection />
         <GallerySection />
         <BlessingsAndHostsSection />
-        <FooterSection onWhatsAppShare={handleWhatsAppShare} />
+        <FooterSection onWhatsAppShare={handleWhatsAppShare} hasOpened={hasOpened} />
       </main>
 
       {hasOpened && (
